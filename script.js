@@ -12,37 +12,17 @@ import {
 
 const storage = window.localStorage;
 let state = loadState(storage);
+let activeTab = 'today';
 
 const leaveModes = ['读书', '做笔记', '散步', '整理房间', '安静休息', '放松自己'];
 const feelings = ['安静了一点', '放松了一点', '有一点完成感', '没那么焦虑了', '还想继续'];
-const stageMap = {
-  claim: { title: '领取今日限定留白卡', pill: '未开始' },
-  front: { title: '我的今日留白', pill: '待留白' },
-  offline: { title: '本期留白已开始', pill: '留白中' },
-  summary: { title: '欢迎回来，今天的留白已经翻面', pill: '已完成' },
-};
-
-const activityOverview = document.querySelector('#activity-overview');
-const appView = document.querySelector('#app-view');
-const communityPanel = document.querySelector('#community-panel');
-const albumPanel = document.querySelector('#album-panel');
-const stageTitle = document.querySelector('#stage-title');
-const stagePill = document.querySelector('#stage-pill');
-const timeline = document.querySelector('#timeline');
+const tabbar = document.querySelector('#tabbar');
+const appContent = document.querySelector('#app-content');
+const heroCard = document.querySelector('#hero-card');
 const resetButton = document.querySelector('#reset-app');
 
 function persist() {
   saveState(storage, state);
-}
-
-function formatDate(iso) {
-  if (!iso) return '—';
-  return new Date(iso).toLocaleString('zh-CN', {
-    month: 'numeric',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
 }
 
 function escapeHtml(value = '') {
@@ -54,309 +34,54 @@ function escapeHtml(value = '') {
     .replaceAll("'", '&#39;');
 }
 
-function renderActivityOverview() {
-  const { activity, currentCard } = state;
-  activityOverview.innerHTML = `
-    <article class="mini-stat">
-      <span>本期</span>
-      <strong>第 ${activity.issueNo.toString().padStart(3, '0')} 期</strong>
-      <small>${activity.dateLabel}</small>
-    </article>
-    <article class="mini-stat">
-      <span>共同人数</span>
-      <strong>${activity.participantCount} 人</strong>
-      <small>${activity.durationLabel}</small>
-    </article>
-    <article class="mini-stat">
-      <span>当前卡片</span>
-      <strong>${currentCard ? currentCard.leaveMode : '未领取'}</strong>
-      <small>${currentCard ? '本地已保存' : '还没有开始'}</small>
-    </article>
-  `;
-}
-
-function renderTimeline(stage) {
-  const items = [
-    ['claim', '领取'],
-    ['front', '生成卡片'],
-    ['offline', '离线中'],
-    ['summary', '翻面'],
-  ];
-  const activeIndex = items.findIndex(([key]) => key === stage);
-  timeline.innerHTML = items
-    .map(([key, label], index) => `
-      <div class="timeline__item ${index <= activeIndex ? 'is-active' : ''}">
-        <span>${index + 1}</span>
-        <strong>${label}</strong>
-      </div>
-    `)
-    .join('');
-}
-
-function renderClaimView() {
-  appView.innerHTML = `
-    <form class="flow-card" id="claim-form">
-      <div class="soft-card soft-card--hero">
-        <p class="eyebrow">今晚 21:00 - 22:00</p>
-        <h4>和 ${state.activity.participantCount} 位朋友一起，把 1 小时留给自己。</h4>
-        <p>这是今天的限定留白卡。活动中页面会退场，结束后才会翻面。</p>
-      </div>
-
-      <label class="field-block">
-        <span>今晚你想怎么留白？</span>
-        <div class="choice-grid">
-          ${leaveModes
-            .map(
-              (mode, index) => `
-              <label class="choice-pill ${index === 0 ? 'is-selected' : ''}">
-                <input ${index === 0 ? 'checked' : ''} type="radio" name="leaveMode" value="${mode}" />
-                <span>${mode}</span>
-              </label>
-            `,
-            )
-            .join('')}
-        </div>
-      </label>
-
-      <label class="field-block">
-        <span>开始前的一句话</span>
-        <textarea name="preNote" rows="4" placeholder="比如：学习了一天，想安静读一会儿书。"></textarea>
-      </label>
-
-      <button class="soft-button soft-button--primary" type="submit">领取今日留白卡</button>
-    </form>
-  `;
-
-  const form = document.querySelector('#claim-form');
-  bindChoicePills(form);
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const data = new FormData(form);
-    try {
-      state = claimCard(state, {
-        leaveMode: data.get('leaveMode'),
-        preNote: data.get('preNote'),
-      });
-      persist();
-      render();
-    } catch (error) {
-      window.alert('请先选择留白方式，并写一句开始前状态。');
-    }
+function formatDate(iso) {
+  if (!iso) return '刚刚';
+  return new Date(iso).toLocaleString('zh-CN', {
+    month: 'numeric',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
   });
 }
 
-function renderFrontView() {
-  const card = state.currentCard;
-  appView.innerHTML = `
-    <div class="flow-card">
-      <article class="live-card">
-        <div class="live-card__moon">☾</div>
-        <p class="card-badge">今日限定卡｜第 ${state.activity.issueNo.toString().padStart(3, '0')} 期</p>
-        <h4>${state.activity.dateLabel}</h4>
-        <p>和 ${state.activity.participantCount} 位朋友一起 ${state.activity.durationLabel}</p>
-        <div class="meta-list">
-          <div><span>我的留白方式</span><strong>${escapeHtml(card.leaveMode)}</strong></div>
-          <div><span>开始前的我</span><strong>“${escapeHtml(card.preNote)}”</strong></div>
-        </div>
-      </article>
-      <div class="action-row">
-        <button class="soft-button soft-button--secondary" type="button" id="edit-card">重新填写</button>
-        <button class="soft-button soft-button--primary" type="button" id="start-session">开始留白</button>
-      </div>
-    </div>
-  `;
+function setTab(tab) {
+  activeTab = tab;
+  render();
+}
 
-  document.querySelector('#edit-card').addEventListener('click', () => {
-    state = resetForNextCard(state);
-    persist();
-    render();
-  });
-  document.querySelector('#start-session').addEventListener('click', () => {
-    state = startSession(state);
-    persist();
-    render();
+function renderTabbar() {
+  tabbar.querySelectorAll('[data-tab]').forEach((button) => {
+    button.classList.toggle('is-active', button.dataset.tab === activeTab);
   });
 }
 
-function renderOfflineView() {
-  const card = state.currentCard;
-  appView.innerHTML = `
-    <div class="flow-card">
-      <div class="offline-panel">
-        <p class="eyebrow">本期留白已开始</p>
-        <h4>现在不用再看页面了。</h4>
-        <p>请回到你的书、房间、路上，或者安静的自己。等这一小时过去，再回来翻面就好。</p>
-        <div class="fade-card">
-          <p class="card-badge">${state.activity.dateLabel}</p>
-          <strong>${escapeHtml(card.leaveMode)}</strong>
-          <small>卡片正在慢慢变白，提醒产品退场。</small>
-        </div>
-      </div>
-
-      <form class="reflection-form" id="reflect-form">
-        <label class="field-block">
-          <span>这一小时，你做了什么？</span>
-          <textarea name="postNote" rows="4" placeholder="比如：读了一会儿书，也整理了桌面。"></textarea>
-        </label>
-
-        <label class="field-block">
-          <span>现在的感受</span>
-          <div class="choice-grid">
-            ${feelings
-              .map(
-                (feeling, index) => `
-                  <label class="choice-pill ${index === 0 ? 'is-selected' : ''}">
-                    <input ${index === 0 ? 'checked' : ''} type="radio" name="feeling" value="${feeling}" />
-                    <span>${feeling}</span>
-                  </label>
-                `,
-              )
-              .join('')}
-          </div>
-        </label>
-
-        <label class="toggle-line">
-          <input type="checkbox" name="allowAnonymous" checked />
-          <span>允许匿名用于“今天的大家”总结</span>
-        </label>
-
-        <button class="soft-button soft-button--primary" type="submit">完成今日留白卡</button>
-      </form>
-    </div>
-  `;
-
-  const form = document.querySelector('#reflect-form');
-  bindChoicePills(form);
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const data = new FormData(form);
-    try {
-      state = completeSession(state, {
-        postNote: data.get('postNote'),
-        feeling: data.get('feeling'),
-        allowAnonymous: data.get('allowAnonymous') === 'on',
-      });
-      persist();
-      render();
-    } catch (error) {
-      window.alert('回来以后，至少写下一句这一小时做了什么。');
-    }
-  });
-}
-
-function renderSummaryView() {
-  const card = state.currentCard;
-  const summary = card.summary || buildCommunitySummary(state.communityEntries);
-  appView.innerHTML = `
-    <div class="flow-card">
-      <div class="summary-layout">
-        <article class="summary-card summary-card--frontdone">
-          <p class="card-badge">我的留白卡</p>
-          <h4>${escapeHtml(card.leaveMode)}</h4>
-          <p>开始前：${escapeHtml(card.preNote)}</p>
-          <p>结束后：${escapeHtml(card.postNote)}</p>
-          <div class="meta-row">
-            <span>${escapeHtml(card.feeling)}</span>
-            <span>${formatDate(card.completedAt)}</span>
-          </div>
-        </article>
-
-        <article class="summary-card">
-          <p class="card-badge">今天的大家</p>
-          <h4>${summary.participantCount} 位朋友一起完成了 1 小时留白</h4>
-          <p>${escapeHtml(summary.blurb)}</p>
-          <ul>
-            ${summary.highlights.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
-          </ul>
-        </article>
-      </div>
-      <div class="action-row">
-        <button class="soft-button soft-button--secondary" id="save-copy" type="button">这张卡已自动收藏</button>
-        <button class="soft-button soft-button--primary" id="new-card" type="button">开始下一张留白卡</button>
-      </div>
-    </div>
-  `;
-
-  document.querySelector('#save-copy').addEventListener('click', () => {
-    window.alert('已经自动收藏到右侧卡册了。');
-  });
-  document.querySelector('#new-card').addEventListener('click', () => {
-    state = resetForNextCard(state);
-    persist();
-    render();
-  });
-}
-
-function renderCommunityPanel() {
-  const summary = buildCommunitySummary(state.communityEntries);
-  const modeItems = Object.entries(summary.modeCounts)
-    .sort((a, b) => b[1] - a[1])
-    .map(([mode, count]) => `<li><span>${mode}</span><strong>${count} 次</strong></li>`)
-    .join('');
-
-  communityPanel.innerHTML = `
-    <div class="community-box">
-      <p>${escapeHtml(summary.blurb)}</p>
-      <div class="community-columns">
-        <div>
-          <span class="mini-title">大家都在做什么</span>
-          <ul class="metric-list">${modeItems}</ul>
-        </div>
-        <div>
-          <span class="mini-title">匿名片段</span>
-          <ul class="quote-list">
-            ${summary.highlights.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
-          </ul>
-        </div>
-      </div>
-    </div>
-  `;
-}
-
-function renderAlbumPanel() {
-  if (!state.album.length) {
-    albumPanel.innerHTML = `
-      <div class="empty-state">
-        <p>你还没有翻面完成的卡。</p>
-        <small>完成第一张后，这里会自动保存你的留白卡册。</small>
-      </div>
-    `;
-    return;
-  }
-
-  albumPanel.innerHTML = `
-    <div class="album-list">
-      ${state.album
-        .map(
-          (card, index) => `
-            <article class="album-card">
-              <div>
-                <p class="card-badge">第 ${(state.activity.issueNo - index).toString().padStart(3, '0')} 期</p>
-                <h4>${escapeHtml(card.leaveMode)}</h4>
-              </div>
-              <p>${escapeHtml(card.postNote)}</p>
-              <div class="meta-row">
-                <span>${escapeHtml(card.feeling)}</span>
-                <span>${formatDate(card.completedAt)}</span>
-              </div>
-            </article>
-          `,
-        )
-        .join('')}
-    </div>
-  `;
-}
-
-function renderMainView() {
+function renderHero() {
+  const { activity, currentCard, album } = state;
   const stage = deriveCurrentStage(state);
-  stageTitle.textContent = stageMap[stage].title;
-  stagePill.textContent = stageMap[stage].pill;
-  renderTimeline(stage);
+  const stageLabel = {
+    claim: '今晚还没有开始',
+    front: '你的卡已经领好',
+    offline: '正在留白中',
+    summary: '今天这张卡已完成',
+  }[stage];
 
-  if (stage === 'claim') renderClaimView();
-  if (stage === 'front') renderFrontView();
-  if (stage === 'offline') renderOfflineView();
-  if (stage === 'summary') renderSummaryView();
+  heroCard.innerHTML = `
+    <div>
+      <p class="eyebrow">${activity.dateLabel}</p>
+      <h2>${stageLabel}</h2>
+      <p class="hero-card__desc">和 ${activity.participantCount} 位朋友一起，给自己留出 ${activity.durationLabel}。</p>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <span>当前状态</span>
+        <strong>${currentCard ? escapeHtml(currentCard.leaveMode) : '未领取'}</strong>
+      </div>
+      <div>
+        <span>已收藏</span>
+        <strong>${album.length} 张</strong>
+      </div>
+    </div>
+  `;
 }
 
 function bindChoicePills(scope) {
@@ -369,15 +94,291 @@ function bindChoicePills(scope) {
   });
 }
 
-function render() {
-  renderActivityOverview();
-  renderMainView();
-  renderCommunityPanel();
-  renderAlbumPanel();
+function renderTodayTab() {
+  const stage = deriveCurrentStage(state);
+
+  if (stage === 'claim') {
+    appContent.innerHTML = `
+      <section class="card-section">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">今天</p>
+            <h3>先领一张今天的留白卡</h3>
+          </div>
+        </div>
+
+        <form id="claim-form" class="stack-form">
+          <label class="field-block">
+            <span>今晚你想怎么留白？</span>
+            <div class="choice-grid">
+              ${leaveModes.map((mode, index) => `
+                <label class="choice-pill ${index === 0 ? 'is-selected' : ''}">
+                  <input ${index === 0 ? 'checked' : ''} type="radio" name="leaveMode" value="${mode}" />
+                  <span>${mode}</span>
+                </label>
+              `).join('')}
+            </div>
+          </label>
+
+          <label class="field-block">
+            <span>开始前的一句话</span>
+            <textarea name="preNote" rows="4" placeholder="比如：今天信息太多了，想安静看会儿书。"></textarea>
+          </label>
+
+          <button class="primary-button" type="submit">领取今日留白卡</button>
+        </form>
+      </section>
+    `;
+
+    const form = document.querySelector('#claim-form');
+    bindChoicePills(form);
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      try {
+        state = claimCard(state, {
+          leaveMode: data.get('leaveMode'),
+          preNote: data.get('preNote'),
+        });
+        persist();
+        render();
+      } catch {
+        window.alert('先选一种留白方式，再写一句现在的状态。');
+      }
+    });
+    return;
+  }
+
+  if (stage === 'front') {
+    const card = state.currentCard;
+    appContent.innerHTML = `
+      <section class="card-section">
+        <div class="liubai-card liubai-card--front">
+          <p class="card-badge">今日限定卡 · 第 ${state.activity.issueNo.toString().padStart(3, '0')} 期</p>
+          <h3>${escapeHtml(card.leaveMode)}</h3>
+          <p class="card-main-copy">“${escapeHtml(card.preNote)}”</p>
+          <div class="card-meta">
+            <span>${state.activity.dateLabel}</span>
+            <span>${state.activity.participantCount} 人一起</span>
+          </div>
+        </div>
+
+        <div class="button-stack">
+          <button class="secondary-button" type="button" id="rewrite-card">重新写</button>
+          <button class="primary-button" type="button" id="start-session">开始留白</button>
+        </div>
+      </section>
+    `;
+
+    document.querySelector('#rewrite-card').addEventListener('click', () => {
+      state = resetForNextCard(state);
+      persist();
+      render();
+    });
+
+    document.querySelector('#start-session').addEventListener('click', () => {
+      state = startSession(state);
+      persist();
+      render();
+    });
+    return;
+  }
+
+  if (stage === 'offline') {
+    const card = state.currentCard;
+    appContent.innerHTML = `
+      <section class="card-section">
+        <div class="liubai-card liubai-card--offline">
+          <p class="card-badge">本期留白已开始</p>
+          <h3>现在不用再看页面了</h3>
+          <p class="card-main-copy">去做你的 ${escapeHtml(card.leaveMode)}。这一页只是替你记住：这 1 小时已经开始了。</p>
+        </div>
+
+        <form id="complete-form" class="stack-form">
+          <label class="field-block">
+            <span>回来以后，写一句这一小时做了什么</span>
+            <textarea name="postNote" rows="4" placeholder="比如：读了几页书，也把桌面整理干净了。"></textarea>
+          </label>
+
+          <label class="field-block">
+            <span>现在的感受</span>
+            <div class="choice-grid">
+              ${feelings.map((feeling, index) => `
+                <label class="choice-pill ${index === 0 ? 'is-selected' : ''}">
+                  <input ${index === 0 ? 'checked' : ''} type="radio" name="feeling" value="${feeling}" />
+                  <span>${feeling}</span>
+                </label>
+              `).join('')}
+            </div>
+          </label>
+
+          <label class="toggle-line">
+            <input type="checkbox" name="allowAnonymous" checked />
+            <span>允许匿名加入“今天的大家”</span>
+          </label>
+
+          <button class="primary-button" type="submit">完成今日留白卡</button>
+        </form>
+      </section>
+    `;
+
+    const form = document.querySelector('#complete-form');
+    bindChoicePills(form);
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      try {
+        state = completeSession(state, {
+          postNote: data.get('postNote'),
+          feeling: data.get('feeling'),
+          allowAnonymous: data.get('allowAnonymous') === 'on',
+        });
+        persist();
+        activeTab = 'today';
+        render();
+      } catch {
+        window.alert('至少写下一句这一小时做了什么。');
+      }
+    });
+    return;
+  }
+
+  if (stage === 'summary') {
+    const card = state.currentCard;
+    const summary = card.summary || buildCommunitySummary(state.communityEntries);
+    appContent.innerHTML = `
+      <section class="card-section">
+        <div class="liubai-card liubai-card--done">
+          <p class="card-badge">今天的留白已翻面</p>
+          <h3>${escapeHtml(card.leaveMode)}</h3>
+          <p class="card-main-copy">开始前：${escapeHtml(card.preNote)}</p>
+          <p class="card-sub-copy">结束后：${escapeHtml(card.postNote)}</p>
+          <div class="card-meta">
+            <span>${escapeHtml(card.feeling)}</span>
+            <span>${formatDate(card.completedAt)}</span>
+          </div>
+        </div>
+
+        <div class="echo-card">
+          <p class="eyebrow">今天的大家</p>
+          <h4>${summary.participantCount} 位朋友一起完成了 1 小时留白</h4>
+          <p>${escapeHtml(summary.blurb)}</p>
+        </div>
+
+        <div class="button-stack">
+          <button class="secondary-button" type="button" id="open-album">去看看卡册</button>
+          <button class="primary-button" type="button" id="next-card">开始下一张卡</button>
+        </div>
+      </section>
+    `;
+
+    document.querySelector('#open-album').addEventListener('click', () => setTab('album'));
+    document.querySelector('#next-card').addEventListener('click', () => {
+      state = resetForNextCard(state);
+      persist();
+      render();
+    });
+  }
 }
+
+function renderEchoTab() {
+  const summary = buildCommunitySummary(state.communityEntries);
+  appContent.innerHTML = `
+    <section class="card-section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">回声</p>
+          <h3>今天的大家把时间放回了哪里</h3>
+        </div>
+      </div>
+
+      <div class="echo-card echo-card--large">
+        <p>${escapeHtml(summary.blurb)}</p>
+      </div>
+
+      <div class="stats-list">
+        ${Object.entries(summary.modeCounts)
+          .sort((a, b) => b[1] - a[1])
+          .map(([mode, count]) => `
+            <article class="stats-item">
+              <span>${escapeHtml(mode)}</span>
+              <strong>${count} 次</strong>
+            </article>
+          `)
+          .join('')}
+      </div>
+
+      <div class="quotes-list">
+        ${summary.highlights.map((item) => `<article class="quote-item">${escapeHtml(item)}</article>`).join('')}
+      </div>
+    </section>
+  `;
+}
+
+function renderAlbumTab() {
+  if (!state.album.length) {
+    appContent.innerHTML = `
+      <section class="card-section">
+        <div class="empty-box">
+          <h3>你的卡册还是空的</h3>
+          <p>完成今天这张留白卡后，这里会自动收藏你的离线时刻。</p>
+          <button class="primary-button" type="button" id="back-today">去做今天这张卡</button>
+        </div>
+      </section>
+    `;
+    document.querySelector('#back-today').addEventListener('click', () => setTab('today'));
+    return;
+  }
+
+  appContent.innerHTML = `
+    <section class="card-section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">卡册</p>
+          <h3>你已经为自己留下了 ${state.album.length} 段时间</h3>
+        </div>
+      </div>
+
+      <div class="album-list">
+        ${state.album.map((card, index) => `
+          <article class="album-entry">
+            <div class="album-entry__head">
+              <p class="card-badge">第 ${(state.activity.issueNo - index).toString().padStart(3, '0')} 期</p>
+              <strong>${escapeHtml(card.leaveMode)}</strong>
+            </div>
+            <p>${escapeHtml(card.postNote)}</p>
+            <div class="card-meta">
+              <span>${escapeHtml(card.feeling)}</span>
+              <span>${formatDate(card.completedAt)}</span>
+            </div>
+          </article>
+        `).join('')}
+      </div>
+    </section>
+  `;
+}
+
+function renderContent() {
+  if (activeTab === 'today') renderTodayTab();
+  if (activeTab === 'echo') renderEchoTab();
+  if (activeTab === 'album') renderAlbumTab();
+}
+
+function render() {
+  renderTabbar();
+  renderHero();
+  renderContent();
+}
+
+tabbar.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-tab]');
+  if (!button) return;
+  setTab(button.dataset.tab);
+});
 
 resetButton.addEventListener('click', () => {
   state = createInitialState();
+  activeTab = 'today';
   persist();
   render();
 });

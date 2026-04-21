@@ -3,84 +3,39 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>留白卡 · 真正可用的 H5 App</title>
-    <meta
-      name="description"
-      content="留白卡：一个真的可以领取、开始、完成、翻面并收藏的共同离线活动 H5 App。"
-    />
+    <title>留白卡</title>
+    <meta name="description" content="留白卡：面向普通用户的安静留白 App，领取卡片、完成留白、收藏属于自己的离线时刻。" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div class="page-orb page-orb--green"></div>
-    <div class="page-orb page-orb--blue"></div>
-    <div class="page-orb page-orb--purple"></div>
+    <div class="bg-orb bg-orb--green"></div>
+    <div class="bg-orb bg-orb--blue"></div>
+    <div class="bg-orb bg-orb--purple"></div>
 
-    <div class="app-shell">
-      <header class="app-header">
-        <div class="brand-lockup">
-          <div class="brand-lockup__icon">☾</div>
+    <div class="mobile-app">
+      <header class="app-topbar">
+        <div class="brand">
+          <div class="brand__icon">☾</div>
           <div>
-            <p class="eyebrow">留白计划</p>
+            <p class="brand__eyebrow">留白计划</p>
             <h1>留白卡</h1>
-            <p class="subtle">现在这不是文档站，而是一个真的可以用的单页 H5 App。</p>
           </div>
         </div>
-        <div class="header-actions">
-          <a class="ghost-link" href="https://github.com/PeterChen1997/liubai-card" target="_blank" rel="noreferrer">GitHub 仓库</a>
-          <button class="soft-button soft-button--secondary" id="reset-app" type="button">重置本地数据</button>
-        </div>
+        <button id="reset-app" class="icon-button" type="button" aria-label="重置本地数据">↺</button>
       </header>
 
-      <main class="app-grid">
-        <section class="panel panel--hero">
-          <div class="hero-copy">
-            <p class="eyebrow">共同离线 · 真正可交互</p>
-            <h2>领取一张卡，开始一次留白，结束后把这一小时翻过来。</h2>
-            <p>
-              这个版本已经是可运行应用：会保存你的当前卡片、已完成卡册和本地活动记录。刷新页面不会丢。
-            </p>
-          </div>
-          <div class="activity-overview" id="activity-overview"></div>
-        </section>
+      <section class="hero-card" id="hero-card"></section>
 
-        <section class="panel panel--main">
-          <div class="panel-head">
-            <div>
-              <p class="eyebrow">当前流程</p>
-              <h3 id="stage-title">领取今日限定留白卡</h3>
-            </div>
-            <div class="stage-pill" id="stage-pill">未开始</div>
-          </div>
+      <nav class="tabbar" id="tabbar">
+        <button class="tabbar__item is-active" data-tab="today" type="button">今天</button>
+        <button class="tabbar__item" data-tab="echo" type="button">回声</button>
+        <button class="tabbar__item" data-tab="album" type="button">卡册</button>
+      </nav>
 
-          <div class="timeline" id="timeline"></div>
-          <div id="app-view"></div>
-        </section>
-
-        <aside class="side-column">
-          <section class="panel panel--side">
-            <div class="panel-head panel-head--compact">
-              <div>
-                <p class="eyebrow">今天的大家</p>
-                <h3>共同回声</h3>
-              </div>
-            </div>
-            <div id="community-panel"></div>
-          </section>
-
-          <section class="panel panel--side">
-            <div class="panel-head panel-head--compact">
-              <div>
-                <p class="eyebrow">我的留白卡册</p>
-                <h3>已完成收藏</h3>
-              </div>
-            </div>
-            <div id="album-panel"></div>
-          </section>
-        </aside>
-      </main>
+      <main class="app-content" id="app-content"></main>
     </div>
 
     <script type="module" src="script.js"></script>
