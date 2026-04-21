@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>留白卡 · 共同离线的纪念卡</title>
+    <meta
+      name="description"
+      content="留白卡是一个为共同离线活动发行今日限定卡的安静活动系统原型。"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="page-bg page-bg--top"></div>
+    <div class="page-bg page-bg--bottom"></div>
+
+    <header class="topbar">
+      <div class="brandmark">
+        <div class="brandmark__icon">☾</div>
+        <div>
+          <p class="eyebrow">留白计划</p>
+          <h1>留白卡</h1>
+        </div>
+      </div>
+      <nav class="topnav">
+        <a href="#prototype">产品原型</a>
+        <a href="#brand">品牌系统</a>
+        <a href="#docs">方案文档</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero section">
+        <div class="hero__copy">
+          <p class="eyebrow">共同离线 · 安静活动系统</p>
+          <h2>不是陪你在线的 App，<br />而是一张会慢慢变白的离线纪念卡。</h2>
+          <p class="hero__lead">
+            留白卡把陪伴感放在三个瞬间：开始前的领取、活动中的退场、结束后的翻面。
+            它记录的不是效率，而是一段被大家一起留出来的时间。
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#prototype">看看长什么样</a>
+            <a class="btn btn--secondary" href="#docs">查看 PRD / 技术方案</a>
+          </div>
+          <div class="hero__metrics">
+            <article>
+              <strong>V0 目标</strong>
+              <span>验证领卡、回流、翻面三个关键行为</span>
+            </article>
+            <article>
+              <strong>载体</strong>
+              <span>移动端 H5 + GitHub Pages 展示</span>
+            </article>
+            <article>
+              <strong>方向</strong>
+              <span>先活动闭环，再长出卡册与主理人工具</span>
+            </article>
+          </div>
+        </div>
+
+        <div class="hero__visual">
+          <div class="float-card float-card--front">
+            <div class="float-card__glow"></div>
+            <div class="float-card__content">
+              <p class="card-badge">今日限定卡 · 第 001 期</p>
+              <h3>今晚，我把 1 小时留给自己。</h3>
+              <p>
+                和 6 位朋友一起，暂时离开信息流。卡片会在活动中慢慢变白，回来后翻面，看见这一小时留下了什么。
+              </p>
+              <div class="chip-row">
+                <span class="chip chip--green">读书</span>
+                <span class="chip chip--blue">6 人共同领取</span>
+              </div>
+            </div>
+          </div>
+          <div class="float-card float-card--back">
+            <div class="float-card__content">
+              <p class="card-badge">今天的留白回顾</p>
+              <h3>没有很热闹，<br />但这一小时确实被留了下来。</h3>
+              <ul>
+                <li>有人读书、做笔记</li>
+                <li>有人整理房间、做家务</li>
+                <li>有人安静散步，也有人只是休息</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section insight-grid">
+        <article class="insight-card">
+          <p class="eyebrow">为什么成立</p>
+          <h3>活动发生在离线里，产品只需要在前后出现。</h3>
+          <p>
+            陪伴感不是在一小时里不断提醒用户“我还在”，而是在开始前给出凭证，在结束后给出回声。
+          </p>
+        </article>
+        <article class="insight-card">
+          <p class="eyebrow">关键隐喻</p>
+          <h3>卡片变白，不是进度条，而是时间真的被空出来了。</h3>
+          <p>
+            白不是空无，而是完成后的状态。页面视觉淡下去，反而更能确认用户此刻该离开页面。
+          </p>
+        </article>
+        <article class="insight-card">
+          <p class="eyebrow">产品边界</p>
+          <h3>先做活动闭环，不急着做成收集游戏或泛活动平台。</h3>
+          <p>
+            第一版只验证单场活动 H5、前后记录和翻面总结。卡册与主理人工具应该从真实使用中长出来。
+          </p>
+        </article>
+      </section>
+
+      <section class="section prototype-section" id="prototype">
+        <div class="section-heading">
+          <p class="eyebrow">交互式原型</p>
+          <h2>这是第一版留白卡 H5 大概会长的样子</h2>
+          <p>
+            右侧是可点击的移动端原型。你可以从领取卡片开始，依次体验开始前、留白中、结束后和翻面总结这几个核心状态。
+          </p>
+        </div>
+
+        <div class="prototype-layout">
+          <div class="prototype-copy">
+            <div class="stage-list">
+              <button class="stage-list__item is-active" data-stage-trigger="claim">
+                <span>01</span>
+                <div>
+                  <strong>领取卡片</strong>
+                  <p>建立第一印象和共同感</p>
+                </div>
+              </button>
+              <button class="stage-list__item" data-stage-trigger="prepare">
+                <span>02</span>
+                <div>
+                  <strong>开始前记录</strong>
+                  <p>轻量填写今晚怎么留白</p>
+                </div>
+              </button>
+              <button class="stage-list__item" data-stage-trigger="front">
+                <span>03</span>
+                <div>
+                  <strong>卡片正面</strong>
+                  <p>生成属于自己的今日限定卡</p>
+                </div>
+              </button>
+              <button class="stage-list__item" data-stage-trigger="offline">
+                <span>04</span>
+                <div>
+                  <strong>留白中</strong>
+                  <p>产品退场，卡片慢慢变白</p>
+                </div>
+              </button>
+              <button class="stage-list__item" data-stage-trigger="reflect">
+                <span>05</span>
+                <div>
+                  <strong>活动结束后</strong>
+                  <p>回来写一句话，准备翻面</p>
+                </div>
+              </button>
+              <button class="stage-list__item" data-stage-trigger="summary">
+                <span>06</span>
+                <div>
+                  <strong>翻面总结</strong>
+                  <p>看见今天的自己和今天的大家</p>
+                </div>
+              </button>
+            </div>
+
+            <div class="principles-card">
+              <h3>这版原型刻意遵守的 4 个原则</h3>
+              <ul>
+                <li>不做倒计时，不用数字绑住用户</li>
+                <li>不做排行榜，不把留白变成比赛</li>
+                <li>记录动作尽量轻，避免产品比活动更重</li>
+                <li>默认先保存自己，再决定要不要分享</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="phone-shell">
+            <div class="phone-shell__top">
+              <span></span>
+            </div>
+            <div class="phone-screen">
+              <section class="screen is-visible" data-screen="claim">
+                <p class="eyebrow">留白计划 🌙</p>
+                <h3>领取今日限定留白卡</h3>
+                <p class="screen-copy">
+                  今晚 21:00 - 22:00，和 6 位朋友一起断网 1 小时。我们一起从信息流里退出来，把一点时间还给自己。
+                </p>
+                <div class="demo-card demo-card--soft">
+                  <p class="demo-card__label">本期共同领取</p>
+                  <h4>● ● ● ● ● ●</h4>
+                  <p>你不是一个人离线。今晚还有 5 位朋友，也在各自的生活里留白。</p>
+                </div>
+                <button class="btn btn--primary btn--block" data-next="prepare">领取今日留白卡</button>
+              </section>
+
+              <section class="screen" data-screen="prepare">
+                <p class="eyebrow">开始前记录</p>
+                <h3>今晚你想怎么留白？</h3>
+                <div class="tag-grid">
+                  <span class="tag is-selected">读书</span>
+                  <span class="tag">做笔记</span>
+                  <span class="tag">散步</span>
+                  <span class="tag">整理房间</span>
+                  <span class="tag">安静休息</span>
+                  <span class="tag">自定义</span>
+                </div>
+                <label class="field">
+                  <span>现在的你是什么状态？</span>
+                  <textarea rows="4">学习了一天，想安静读一会儿书。</textarea>
+                </label>
+                <button class="btn btn--primary btn--block" data-next="front">生成我的留白卡</button>
+              </section>
+
+              <section class="screen" data-screen="front">
+                <p class="eyebrow">我的今日留白</p>
+                <div class="live-card">
+                  <div class="live-card__moon">☾</div>
+                  <p class="card-badge">今日限定卡｜第 001 期</p>
+                  <h3>今晚 21:00 - 22:00</h3>
+                  <p>和 6 位朋友一起断网 1 小时</p>
+                  <div class="meta-block">
+                    <span>我的留白方式</span>
+                    <strong>读书</strong>
+                  </div>
+                  <div class="meta-block">
+                    <span>开始前的我</span>
+                    <strong>“学习了一天，想安静读一会儿书。”</strong>
+                  </div>
+                  <div class="status-pill">待留白</div>
+                </div>
+                <button class="btn btn--primary btn--block" data-next="offline">我准备好离线了</button>
+              </section>
+
+              <section class="screen" data-screen="offline">
+                <p class="eyebrow">本期留白已开始</p>
+                <h3>现在不用再看页面了。</h3>
+                <p class="screen-copy">
+                  请回到你的书、房间、路上，或者安静的自己。22:00 后回来，这张卡会等你翻面。
+                </p>
+                <div class="live-card live-card--fade">
+                  <div class="live-card__moon live-card__moon--fade">☾</div>
+                  <p class="card-badge">21:00 - 22:00</p>
+                  <h3>断网留白中</h3>
+                  <p>边框、线条、颜色都慢慢淡了下去。</p>
+                </div>
+                <button class="btn btn--secondary btn--block" data-next="reflect">模拟活动结束</button>
+              </section>
+
+              <section class="screen" data-screen="reflect">
+                <p class="eyebrow">欢迎回来</p>
+                <h3>这一小时，你把时间放回了哪里？</h3>
+                <label class="field">
+                  <span>这一小时我做了什么</span>
+                  <textarea rows="4">读了一会儿书，也整理了书桌，整个人安静了一点。</textarea>
+                </label>
+                <label class="toggle-row">
+                  <input checked type="checkbox" />
+                  <span>文字可匿名用于本期总结</span>
+                </label>
+                <button class="btn btn--primary btn--block" data-next="summary">完成今日留白卡</button>
+              </section>
+
+              <section class="screen" data-screen="summary">
+                <p class="eyebrow">卡片翻面</p>
+                <div class="summary-card">
+                  <p class="card-badge">今天的留白回顾</p>
+                  <h3>6 位朋友一起完成了 1 小时断网留白</h3>
+                  <ul>
+                    <li>有人读书、做笔记</li>
+                    <li>有人读完小说后继续读人物传记</li>
+                    <li>有人散步、做家务，也有人安静休息</li>
+                  </ul>
+                  <p class="summary-card__quote">
+                    没有很用力，也没有很热闹。但这一小时，确实被大家一起留了下来。
+                  </p>
+                </div>
+                <div class="button-row">
+                  <button class="btn btn--primary">保存我的留白卡</button>
+                  <button class="btn btn--secondary">保存本期共同卡</button>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section brand-section" id="brand">
+        <div class="section-heading">
+          <p class="eyebrow">品牌与视觉系统</p>
+          <h2>一套偏纸感、低饱和、会呼吸的安静设计</h2>
+          <p>
+            视觉上参考了 Notion 的温和留白和 Stripe 的清晰秩序，但整体更柔软、更生活化，不让产品显得像效率工具或商业招募页。
+          </p>
+        </div>
+
+        <div class="brand-grid">
+          <article class="brand-card">
+            <h3>品牌关键词</h3>
+            <div class="chip-row chip-row--wrap">
+              <span class="chip chip--green">安静</span>
+              <span class="chip chip--blue">克制</span>
+              <span class="chip chip--purple">轻仪式感</span>
+              <span class="chip">生活感</span>
+              <span class="chip">共同离线</span>
+            </div>
+          </article>
+
+          <article class="brand-card">
+            <h3>色板</h3>
+            <div class="swatches">
+              <div><span style="background:#FFFDF8"></span><b>Moon Cream</b><em>#FFFDF8</em></div>
+              <div><span style="background:#DDEBDD"></span><b>Mist Green</b><em>#DDEBDD</em></div>
+              <div><span style="background:#DCE6F6"></span><b>Fog Blue</b><em>#DCE6F6</em></div>
+              <div><span style="background:#E8E1F6"></span><b>Quiet Lilac</b><em>#E8E1F6</em></div>
+              <div><span style="background:#2B3140"></span><b>Soft Ink</b><em>#2B3140</em></div>
+            </div>
+          </article>
+
+          <article class="brand-card">
+            <h3>组件方向</h3>
+            <ul>
+              <li>圆角卡片像生活明信片，不像游戏卡牌</li>
+              <li>按钮是柔和胶囊，不做高刺激 CTA</li>
+              <li>通过明度变化组织层级，不依赖重阴影</li>
+            </ul>
+          </article>
+
+          <article class="brand-card">
+            <h3>文案语气</h3>
+            <p>
+              不讲“坚持了多久”，而讲“这一小时被留了下来”。不讲“高效完成”，而讲“欢迎回来”。
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section docs-section" id="docs">
+        <div class="section-heading">
+          <p class="eyebrow">项目文档</p>
+          <h2>完整 PRD、技术方案、品牌系统都已经放进仓库</h2>
+        </div>
+        <div class="docs-grid">
+          <a class="doc-card" href="docs/prd.md">
+            <strong>PRD</strong>
+            <p>定位、范围、页面需求、状态机、指标与路线图</p>
+          </a>
+          <a class="doc-card" href="docs/technical-solution.md">
+            <strong>技术方案</strong>
+            <p>静态原型架构、Pages 部署、后续演进与数据模型</p>
+          </a>
+          <a class="doc-card" href="docs/brand-ui-system.md">
+            <strong>品牌与 UI 系统</strong>
+            <p>品牌叙事、色板、字体、组件、文案语气</p>
+          </a>
+          <a class="doc-card" href="docs/implementation-plan.md">
+            <strong>实施计划</strong>
+            <p>从建仓到交付的任务拆解</p>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>留白卡 · 把一段共同离开的时间，轻轻保存下来。</p>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
